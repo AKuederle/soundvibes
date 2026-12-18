@@ -214,3 +214,9 @@ streaming, and begin/feed/finish failures with complete-audio offline fallback.
 - The QML client receives initial state and subsequent D-Bus property changes, copies by recording ID, displays copy errors, and clears visible history when the daemon disappears. It reconnects when the service returns.
 - `plasmoid_qml_wraps_history_and_tracks_dbus_lifecycle` in `tests/acceptance.rs` runs the real Plasma QML delegate and D-Bus client tests against an isolated bus. It skips when the Qt test runner or Plasma workspace QML modules are absent. D-Bus-only tests skip if `dbus-daemon` is unavailable.
 - Desktop check: install the package, verify its native system-tray registration, click the dot, inspect wrapped complete recordings, copy one, test keyboard navigation and shell dismissal, then restart the daemon.
+
+### AT-43: Recording pill
+
+`plasmoid_qml_wraps_history_and_tracks_dbus_lifecycle` checks that the pill
+appears while listening, receives a microphone level through D-Bus, feeds it
+into the waveform and disappears when the daemon disconnects.

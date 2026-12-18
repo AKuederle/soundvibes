@@ -6,9 +6,12 @@ TestCase {
     name: "PlasmoidDaemonConnection"
     when: windowShown
     Widget.DaemonConnection { id: backend }
+    Widget.RecordingPill { id: pill; activity: backend.activity; level: backend.level }
     function test_live_dbus_connection() {
         tryCompare(backend, "connected", true, 5000);
         compare(backend.activity, "idle");
+        compare(pill.visible, false);
+        compare(pill.level, 0);
         compare(backend.recordings.length, 1);
         compare(backend.recordings[0].text, "Full_Unicode 十\nsecond line");
         backend.copyRecording("missing-id");
@@ -16,9 +19,17 @@ TestCase {
         const recordingId = backend.recordings[0].id;
         backend.copyRecording(recordingId);
         tryCompare(backend, "activity", "listening", 5000);
+        tryCompare(pill, "visible", true);
+        tryCompare(pill, "level", 9);
+        tryVerify(() => pill.samples.includes(9));
+        pill.activity = "processing";
+        tryCompare(pill, "visible", false);
+        pill.activity = Qt.binding(() => backend.activity);
+        tryCompare(pill, "visible", true);
         backend.copyRecording(recordingId);
         tryCompare(backend, "connected", false, 5000);
         compare(backend.activity, "offline");
+        tryCompare(pill, "visible", false);
         compare(backend.recordings.length, 0);
     }
 }

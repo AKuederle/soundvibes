@@ -186,7 +186,11 @@ SoundVibes provides a native Plasma widget, hosted in the system tray like
 Klipper. Its red dot means listening, amber means processing final transcription,
 and gray means idle. The shell supplies popup placement, styling and dismissal.
 
-Install or update the widget on Plasma 6 with the workspace D-Bus QML module:
+On Plasma Wayland, a small pill appears at the top center while listening.
+The coral dot pulses even in silence. The bars show recent microphone levels,
+including background noise. The pill ignores clicks and hides when capture stops.
+
+Install or update the widget on Plasma 6 with the workspace D-Bus and KDE LayerShell QML modules:
 
 ```bash
 mise run install-plasmoid

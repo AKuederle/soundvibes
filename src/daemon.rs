@@ -67,6 +67,7 @@ pub enum Activity {
 pub trait DaemonOutput {
     fn stdout(&mut self, message: &str);
     fn stderr(&mut self, message: &str);
+    fn input_level(&mut self, _rms: f32) {}
     fn activity_changed(&mut self, _activity: Activity) {}
     fn transcript(&mut self, _text: &str) {}
     /// All decoded segments from the recording have been delivered.
@@ -447,6 +448,7 @@ pub fn run_daemon_loop(
             if new_samples > 0 {
                 let new_audio = &active.buffer[prev_len..];
                 let rms = audio::rms_energy(new_audio);
+                output.input_level(rms);
 
                 // Track sustained speech for no-speech timeout (skip grace period for audio feedback)
                 let in_grace_period =

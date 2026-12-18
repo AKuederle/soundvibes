@@ -10,6 +10,7 @@ QtObject {
     readonly property bool connected: watcher.registered && ready && snapshotJson.length > 0
     readonly property var snapshot: connected ? JSON.parse(snapshotJson) : ({activity: "offline", recordings: []})
     readonly property string activity: snapshot.activity
+    readonly property int level: connected ? Number(remote.properties.Level ?? 0) : 0
     readonly property var recordings: snapshot.recordings
     signal copied()
 

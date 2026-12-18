@@ -25,6 +25,10 @@ PlasmoidItem {
         id: backend
         onCopied: root.expanded = false
     }
+    RecordingPill {
+        activity: backend.activity
+        level: backend.level
+    }
     compactRepresentation: MouseArea {
         implicitWidth: Kirigami.Units.iconSizes.smallMedium
         implicitHeight: implicitWidth

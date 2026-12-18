@@ -2320,6 +2320,9 @@ fn qml_test_runner() -> Option<PathBuf> {
             PathBuf::from(base)
                 .join("org/kde/plasma/workspace/dbus/qmldir")
                 .exists()
+                && PathBuf::from(base)
+                    .join("org/kde/layershell/qmldir")
+                    .exists()
         });
     if !module_available {
         eprintln!("Skipping Plasma QML tests: KDE workspace QML modules not installed");
@@ -2331,7 +2334,7 @@ fn qml_test_runner() -> Option<PathBuf> {
         .find(|path| path.exists())
 }
 
-// AT-42: Exercise actual Plasma delegates and the QML D-Bus client.
+// AT-42, AT-43: Exercise actual Plasma delegates and the QML D-Bus client.
 #[test]
 fn plasmoid_qml_wraps_history_and_tracks_dbus_lifecycle() -> Result<(), Box<dyn Error>> {
     use sv::desktop::DesktopBridge;
@@ -2372,6 +2375,7 @@ fn plasmoid_qml_wraps_history_and_tracks_dbus_lifecycle() -> Result<(), Box<dyn 
     let first = copied_rx.recv_timeout(Duration::from_secs(6));
     if first.is_ok() {
         bridge.update(|history| history.set_activity(Activity::Listening))?;
+        bridge.set_level(0.06)?;
     }
     let second = if first.is_ok() {
         copied_rx.recv_timeout(Duration::from_secs(6))

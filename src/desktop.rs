@@ -1,6 +1,7 @@
 //! Session D-Bus interface for the native Plasma widget.
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use zbus::blocking::{connection::Builder, Connection};
@@ -94,12 +95,18 @@ impl RecordingHistory {
 }
 
 struct DesktopService {
+    level: Arc<AtomicU8>,
     history: Arc<Mutex<RecordingHistory>>,
     copy: Clipboard,
 }
 
 #[zbus::interface(name = "org.soundvibes.Daemon")]
 impl DesktopService {
+    #[zbus(property)]
+    fn level(&self) -> u8 {
+        self.level.load(Ordering::Relaxed)
+    }
+
     #[zbus(property)]
     fn snapshot(&self) -> zbus::fdo::Result<String> {
         let history = self
@@ -126,6 +133,7 @@ impl DesktopService {
 }
 
 pub struct DesktopBridge {
+    level: Arc<AtomicU8>,
     connection: Connection,
     history: Arc<Mutex<RecordingHistory>>,
 }
@@ -137,7 +145,9 @@ impl DesktopBridge {
         copy: impl Fn(&str) -> Result<(), String> + Send + Sync + 'static,
     ) -> Result<Self, AppError> {
         let history = Arc::new(Mutex::new(RecordingHistory::default()));
+        let level = Arc::new(AtomicU8::new(0));
         let service = DesktopService {
+            level: level.clone(),
             history: Arc::clone(&history),
             copy: Arc::new(copy),
         };
@@ -153,9 +163,28 @@ impl DesktopBridge {
         })()
         .map_err(|err| AppError::runtime(format!("desktop D-Bus unavailable: {err}")))?;
         Ok(Self {
+            level,
             connection,
             history,
         })
+    }
+
+    // Keep frequent meter updates separate from the transcript snapshot.
+    pub fn set_level(&self, rms: f32) -> Result<(), AppError> {
+        let level = ((rms - 0.003) * 160.0).round().clamp(0.0, 12.0) as u8;
+        if self.level.swap(level, Ordering::Relaxed) == level {
+            return Ok(());
+        }
+        let changed = HashMap::from([("Level", Value::from(level))]);
+        self.connection
+            .emit_signal(
+                None::<&str>,
+                OBJECT_PATH,
+                "org.freedesktop.DBus.Properties",
+                "PropertiesChanged",
+                &(INTERFACE, changed, Vec::<&str>::new()),
+            )
+            .map_err(|err| AppError::runtime(format!("desktop meter failed: {err}")))
     }
 
     pub fn update(&self, change: impl FnOnce(&mut RecordingHistory)) -> Result<(), AppError> {
@@ -228,7 +257,15 @@ impl DaemonOutput for DesktopOutput<'_> {
     fn stderr(&mut self, message: &str) {
         self.output.stderr(message);
     }
+    fn input_level(&mut self, rms: f32) {
+        if let Some(bridge) = &self.bridge {
+            if let Err(err) = bridge.set_level(rms) {
+                self.output.stderr(&format!("warn: {err}"));
+            }
+        }
+    }
     fn activity_changed(&mut self, activity: Activity) {
+        self.input_level(0.0);
         self.output.activity_changed(activity);
         self.update(|history| history.set_activity(activity));
     }

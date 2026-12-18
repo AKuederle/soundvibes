@@ -25,7 +25,7 @@ PlasmoidItem {
         id: backend
         onCopied: root.expanded = false
     }
-    RecordingPill {
+    RecordingIndicators {
         activity: backend.activity
         level: backend.level
     }

@@ -6,10 +6,13 @@ TestCase {
     name: "PlasmoidDaemonConnection"
     when: windowShown
     Widget.DaemonConnection { id: backend }
-    Widget.RecordingPill { id: pill; activity: backend.activity; level: backend.level }
+    Widget.RecordingIndicators { id: indicators; activity: backend.activity; level: backend.level }
     function test_live_dbus_connection() {
         tryCompare(backend, "connected", true, 5000);
         compare(backend.activity, "idle");
+        compare(indicators.count, Qt.application.screens.length);
+        const pill = indicators.objectAt(0);
+        compare(pill.screen.name, Qt.application.screens[0].name);
         compare(pill.visible, false);
         compare(pill.level, 0);
         compare(backend.recordings.length, 1);

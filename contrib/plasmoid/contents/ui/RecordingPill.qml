@@ -12,9 +12,10 @@ Window {
     color: "transparent"
     width: 124
     height: 52
+    Shell.Window.screenConfiguration: Shell.Window.ScreenFromQWindow
     Shell.Window.scope: "soundvibes-recording"
     Shell.Window.anchors: Shell.Window.AnchorTop
-    Shell.Window.layer: Shell.Window.LayerOverlay
+    Shell.Window.layer: Shell.Window.LayerTop
     Shell.Window.keyboardInteractivity: Shell.Window.KeyboardInteractivityNone
     Shell.Window.exclusionZone: 0
 

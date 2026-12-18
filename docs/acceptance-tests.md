@@ -218,5 +218,5 @@ streaming, and begin/feed/finish failures with complete-audio offline fallback.
 ### AT-43: Recording pill
 
 `plasmoid_qml_wraps_history_and_tracks_dbus_lifecycle` checks that the pill
-appears while listening, receives a microphone level through D-Bus, feeds it
+has one instance per screen, appears while listening, receives a microphone level through D-Bus, feeds it
 into the waveform and disappears when the daemon disconnects.

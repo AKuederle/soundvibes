@@ -186,7 +186,9 @@ SoundVibes provides a native Plasma widget, hosted in the system tray like
 Klipper. Its red dot means listening, amber means processing final transcription,
 and gray means idle. The shell supplies popup placement, styling and dismissal.
 
-On Plasma Wayland, a small pill appears at the top center while listening.
+On Plasma Wayland, a small pill appears at the top center of each screen
+while listening. It uses the Wayland top layer so KWin can place active
+fullscreen windows above it.
 The coral dot pulses even in silence. The bars show recent microphone levels,
 including background noise. The pill ignores clicks and hides when capture stops.
 

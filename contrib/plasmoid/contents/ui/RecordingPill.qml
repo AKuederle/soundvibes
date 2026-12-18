@@ -29,6 +29,7 @@ Window {
     }
 
     Rectangle {
+        id: capsule
         anchors.centerIn: parent
         width: 114
         height: 32
@@ -61,7 +62,7 @@ Window {
             Rectangle {
                 required property int index
                 x: 32 + index * 6.5
-                anchors.verticalCenter: parent.verticalCenter
+                y: (capsule.height - height) / 2
                 width: 4
                 radius: 2
                 height: 4 + (pill.samples[10 - index] ?? 0) * (1.45 - Math.abs(index - 5) * 0.17)
